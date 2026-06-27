@@ -33,6 +33,10 @@ var RootCmd = &cobra.Command{
 			ServerHost: viper.GetString("serverHost"),
 			ServerPort: viper.GetInt("serverPort"),
 			Tunnels:    nil,
+			Token:      viper.GetString("token"),
+			Transport:  viper.GetString("transport"),
+			Path:       viper.GetString("path"),
+			SkipVerify: viper.GetBool("skipVerify"),
 		}
 
 		if cliopts.ServerHost == "" {
@@ -104,6 +108,14 @@ func init() {
 	RootCmd.PersistentFlags().StringVarP(&cfgFile, "config", "c", "", "--config client.json")
 	RootCmd.Flags().Float64VarP(&port, "port", "p", 8080, "set web tunnel local port")
 	RootCmd.Flags().StringVarP(&subdomain, "subdomain", "s", "", "set web tunnel subdomain")
+	RootCmd.Flags().String("transport", "", "control channel transport: tcp|ws|wss")
+	RootCmd.Flags().String("token", "", "auth token")
+	RootCmd.Flags().String("path", "", "websocket upgrade path (ws/wss), default /websocket")
+	RootCmd.Flags().Bool("skipVerify", false, "skip TLS cert verify for wss")
+	_ = viper.BindPFlag("transport", RootCmd.Flags().Lookup("transport"))
+	_ = viper.BindPFlag("token", RootCmd.Flags().Lookup("token"))
+	_ = viper.BindPFlag("path", RootCmd.Flags().Lookup("path"))
+	_ = viper.BindPFlag("skipVerify", RootCmd.Flags().Lookup("skipVerify"))
 }
 
 func initConfig() {

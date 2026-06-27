@@ -2,6 +2,7 @@ package transport
 
 import (
 	"fmt"
+	"io"
 	"net"
 	"time"
 )
@@ -26,19 +27,24 @@ func (wst *TcpTransport) Close() (err error) {
 }
 
 func (ts *TcpTransport) ReadPacket() ([]byte, error) {
-	// 接收数据
+	// 接收数据：必须读满全部字节，避免 TCP 分片导致解帧错乱
 	lenbuf := make([]byte, 2)
-	_, err := ts.conn.Read(lenbuf)
+	_, err := io.ReadFull(ts.conn, lenbuf)
 	if err != nil {
 		return nil, err
 	}
 	leng := int(lenbuf[0])*256 + int(lenbuf[1])
 	databuf := make([]byte, leng)
-	_, err = ts.conn.Read(databuf)
+	_, err = io.ReadFull(ts.conn, databuf)
 	if err != nil {
 		return nil, err
 	}
 	return databuf, nil
+}
+
+// RawConn 返回底层 net.Conn，握手完成后交给 yamux 接管。
+func (ts *TcpTransport) RawConn() net.Conn {
+	return ts.conn
 }
 
 func NewTcpTransport(host, port string) (transport *TcpTransport, err error) {

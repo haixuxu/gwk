@@ -34,6 +34,9 @@ var RootCmd = &cobra.Command{
 			TlsCA:      viper.GetString("tlsCA"),
 			TlsCrt:     viper.GetString("tlsCrt"),
 			TlsKey:     viper.GetString("tlsKey"),
+			Token:      viper.GetString("token"),
+			Transport:  viper.GetString("transport"),
+			Path:       viper.GetString("path"),
 		}
 		svr := gwk.NewServer(servopts)
 		svr.Bootstrap()

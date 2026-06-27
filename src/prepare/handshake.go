@@ -24,14 +24,13 @@ type ReqTunFun func(opt *types.TunnelOpts) *types.StatusMsg
  */
 
 func HandleTunnelReq(tsport *transport.TcpTransport, opts *types.TunnelOpts) (msg string, err error) {
-	prefix := []byte{protocol.TUNNEL_REQ}
-	if opts.Type == "tcp" {
-		prefix = append(prefix, 0x1)
-		msgbuf := []byte(fmt.Sprintf("%s:%d", opts.Name, opts.RemotePort))
+	prefix := []byte{protocol.TUNNEL_REQ, opts.GetTypeNo()}
+	if opts.Type == "web" {
+		msgbuf := []byte(fmt.Sprintf("%s:%s", opts.Name, opts.Subdomain))
 		prefix = append(prefix, msgbuf...)
 	} else {
-		prefix = append(prefix, 0x2)
-		msgbuf := []byte(fmt.Sprintf("%s:%s", opts.Name, opts.Subdomain))
+		// tcp / udp 均使用 name:remotePort 形式
+		msgbuf := []byte(fmt.Sprintf("%s:%d", opts.Name, opts.RemotePort))
 		prefix = append(prefix, msgbuf...)
 	}
 
@@ -69,7 +68,8 @@ func HandleTunnelRes(tsport *transport.TcpTransport, handler ReqTunFun) error {
 	parts := strings.Split(message, ":")
 	port := uint16(0)
 	subdomain := ""
-	if proto == 0x1 {
+	// tcp(0x1) / udp(0x3) 携带远端端口，web(0x2) 携带子域名
+	if proto == 0x1 || proto == 0x3 {
 		num, err := strconv.ParseUint(parts[1], 10, 16)
 		if err != nil {
 			return errors.New("protocol error!")

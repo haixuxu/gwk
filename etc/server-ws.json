@@ -1,0 +1,8 @@
+{
+  "serverHost": "chat.75cos.com",
+  "serverPort": 7000,
+  "transport": "ws",
+  "path": "/~!gwk",
+  "token": "cdf602754b7fe17468cbaea3b3eab527",
+  "logLevel": "info"
+}

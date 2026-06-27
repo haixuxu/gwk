@@ -1,0 +1,16 @@
+{
+  "serverHost": "chat.75cos.com",
+  "serverPort": 443,
+  "transport": "wss",
+  "path": "/~!gwk",
+  "token": "cdf602754b7fe17468cbaea3b3eab527",
+  "skipVerify": false,
+  "logLevel": "info",
+  "tunnels": {
+    "v2ray": {
+      "type": "tcp",
+      "localPort": 24005,
+      "remotePort": 24005
+    }
+  }
+}
